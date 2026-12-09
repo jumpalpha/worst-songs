@@ -94,7 +94,7 @@
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: h ? h.textContent : document.title,
-          artist: "Worst Song Ever #" + n,
+          artist: (n === 100 ? "Best" : "Worst") + " Song Ever #" + n,
           album: "Worst Song Ever",
           artwork: img ? [{ src: img.src, sizes: "720x720", type: "image/jpeg" }] : []
         });

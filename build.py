@@ -159,7 +159,8 @@ APP_BAND = f"""<a class="apppitch slim" href="{PATH}/app/" data-getapp>
 
 def song_page(s, prev_s, next_s):
     n = s["n"]
-    full = f"Worst Song Ever #{n} - {s['title']}"
+    label = s.get("label", "Worst Song Ever")  # optional per-song fields: label, desc, share (#100 is "Best Song Ever")
+    full = f"{label} #{n} - {s['title']}"
     lyr = open(os.path.join(ROOT, "data", "lyrics", f"{n}.txt"), encoding="utf-8").read()
     order = json.dumps([[x["n"], x["title"]] for x in sorted(songs, key=lambda x: x["n"])], ensure_ascii=False)
     nav = (f'<a href="{PATH}/{prev_s["n"]}/" data-go="{prev_s["n"]}">&larr; #{prev_s["n"]} {e(prev_s["title"])}</a>'
@@ -178,7 +179,7 @@ def song_page(s, prev_s, next_s):
         below = f'<div class="cover-below">{cover_img}</div>'
     else:
         top, below = cover_img, hook
-    return head(full, f"Listen to {full}. It's terrible. Rate it 1-10.",
+    return head(full, s.get("desc") or f"Listen to {full}. It's terrible. Rate it 1-10.",
                 f"{BASE}/{n}/", f"{BASE}/songs/{n}/cover.jpg",
                 extra=f'<script>window.WSE_ORDER={order};window.WSE_PATH="{PATH}";</script>\n<script src="{PATH}/assets/player.js?v={PJSV}" defer></script>\n') + f"""<body class="song" data-slug="{n}">
 <header class="bar"><a class="brand" href="{PATH}/">WORST SONG EVER</a></header>
@@ -186,12 +187,12 @@ def song_page(s, prev_s, next_s):
   <section class="hero">
     {top}
     <div class="meta">
-      <div class="badge">WORST SONG EVER <b>#{n}</b></div>
+      <div class="badge">{e(label.upper())} <b>#{n}</b></div>
       <h1>{e(s['title'])}</h1>
       <audio id="player" controls preload="metadata" src="{PATH}/songs/{n}/audio.mp3"></audio>
       {songnav}
       <div class="counts"><span>&#127911; <b data-plays>&ndash;</b> plays</span><span>&#128064; <b data-visits>&ndash;</b> visits</span><span>{mmss(s['duration'])}</span></div>
-      <button class="share" type="button" data-share>Share this crime</button>
+      <button class="share" type="button" data-share>{e(s.get("share", "Share this crime"))}</button>
       {FOLLOW}
     </div>
   </section>
