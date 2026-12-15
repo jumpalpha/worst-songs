@@ -301,3 +301,20 @@ audio { width: 100%; margin-bottom: 14px; }
 .reqbtn.subbtn { background: #ff0033; color: #fff; }
 .reqbtn.subbtn:hover { background: #ff3355; }
 .ytband p { color: var(--dim); margin: 0 auto 14px; max-width: 46ch; }
+
+/* YouTube-first song pages: the full music video is the player; "Audio only" swaps in the cover + MP3. */
+.hero.vidhero { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.mainvid .fv { width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+.mainvid iframe { width: 100%; height: 100%; border: 0; display: block; }
+body.vidmode .vidhero .cover, body.vidmode .vidhero audio { display: none; }
+body:not(.vidmode) .vidhero .mainvid { display: none; }
+body:not(.vidmode) .hero.vidhero { grid-template-columns: minmax(0, 380px) 1fr; }
+.modebtn {
+  display: inline-block; margin: 0 0 14px; font: 800 14px Inter, sans-serif; color: var(--ink);
+  background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer;
+}
+.modebtn:hover { border-color: var(--gold); color: var(--gold); }
+.vidhero .ytrow { margin-top: 4px; }
+@media (max-width: 720px) {
+  .hero.vidhero, body:not(.vidmode) .hero.vidhero { grid-template-columns: 1fr; }
+}

@@ -54,6 +54,7 @@ def ver(rel):
 CSSV, JSV, CJSV = ver("assets/style.css"), ver("assets/stats.js"), ver("assets/custom.js")
 PJSV = ver("assets/player.js")
 AJSV = ver("assets/app.js")
+VJSV = ver("assets/video.js")
 
 
 def mmss(sec):
@@ -100,6 +101,11 @@ def yt_embed(url):
     if url:
         return f'<p class="hooklink"><a href="{e(url)}" target="_blank" rel="noopener">Watch the Hook video &rarr;</a></p>'
     return ""
+
+
+def yt_id(url):
+    m = re.search(r"(?:youtu\.be/|v=|shorts/|embed/)([\w-]{11})", url or "")
+    return m.group(1) if m else ""
 
 
 def full_embed(url):
@@ -173,7 +179,22 @@ def song_page(s, prev_s, next_s):
                f'<div class="upnext" data-upnext hidden></div>')
     cover_img = f'<img class="cover" src="{PATH}/songs/{n}/cover.jpg" alt="" width="720" height="720">'
     hook = yt_embed(s.get('hook_url'))
-    if hook.startswith('<div class="hook">'):
+    vid = yt_id(s.get('video_url'))
+    herocls, bodycls, modebtn, ytrow, fullsec = "hero", "song", "", "", full_embed(s.get('video_url'))
+    if vid:
+        # YouTube first: the full music video IS the player (counts as YouTube views).
+        # The MP3 stays as an "Audio only" fallback (video.js remembers the choice; the home-screen app defaults to audio).
+        top = (f'<div class="mainvid"><div class="fv"><iframe id="ytmain" data-yt="{vid}" '
+               f'src="https://www.youtube-nocookie.com/embed/{vid}?enablejsapi=1&amp;rel=0&amp;playsinline=1" '
+               'title="Full music video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div></div>'
+               + cover_img)
+        below = hook
+        herocls, bodycls, fullsec = "hero vidhero", "song vidmode", ""
+        modebtn = '<button class="modebtn" type="button" data-mode>&#127911; Audio only</button>'
+        ytrow = ('<div class="ytrow">'
+                 f'<a class="reqbtn ytbtn" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener">&#9654; Watch on YouTube</a>'
+                 f'<a class="reqbtn subbtn" href="{YT_SUB}" target="_blank" rel="noopener">&#128276; Subscribe</a></div>')
+    elif hook.startswith('<div class="hook">'):
         # Hook video goes up top where it's easy to tap; cover art moves below.
         top = hook.replace('class="hook"', 'class="hook hook-top"', 1).replace(' loading="lazy"', '')
         below = f'<div class="cover-below">{cover_img}</div>'
@@ -181,22 +202,24 @@ def song_page(s, prev_s, next_s):
         top, below = cover_img, hook
     return head(full, s.get("desc") or f"Listen to {full}. It's terrible. Rate it 1-10.",
                 f"{BASE}/{n}/", f"{BASE}/songs/{n}/cover.jpg",
-                extra=f'<script>window.WSE_ORDER={order};window.WSE_PATH="{PATH}";</script>\n<script src="{PATH}/assets/player.js?v={PJSV}" defer></script>\n') + f"""<body class="song" data-slug="{n}">
+                extra=f'<script>window.WSE_ORDER={order};window.WSE_PATH="{PATH}";</script>\n<script src="{PATH}/assets/video.js?v={VJSV}" defer></script>\n<script src="{PATH}/assets/player.js?v={PJSV}" defer></script>\n') + f"""<body class="{bodycls}" data-slug="{n}">
 <header class="bar"><a class="brand" href="{PATH}/">WORST SONG EVER</a></header>
 <main class="wrap">
-  <section class="hero">
+  <section class="{herocls}">
     {top}
     <div class="meta">
       <div class="badge">{e(label.upper())} <b>#{n}</b></div>
       <h1>{e(s['title'])}</h1>
+      {modebtn}
       <audio id="player" controls preload="metadata" src="{PATH}/songs/{n}/audio.mp3"></audio>
       {songnav}
       <div class="counts"><span>&#127911; <b data-plays>&ndash;</b> plays</span><span>&#128064; <b data-visits>&ndash;</b> visits</span><span>{mmss(s['duration'])}</span></div>
+      {ytrow}
       <button class="share" type="button" data-share>{e(s.get("share", "Share this crime"))}</button>
       {FOLLOW}
     </div>
   </section>
-  {full_embed(s.get('video_url'))}
+  {fullsec}
   {below}
   <section class="lyrics">
     <h2>Lyrics</h2>

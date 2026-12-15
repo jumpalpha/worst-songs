@@ -1,4 +1,4 @@
-/* Song-to-song playback for Worst Song Ever pages.
+/* Song-to-song playback for Worst Song Ever pages (works with video.js for songs with a full music video).
    Keeps ONE <audio> element and swaps songs in place, so the next song can start with sound
    (phone browsers block sound on a freshly loaded page). Falls back to normal links if anything fails. */
 (function () {
@@ -101,7 +101,10 @@
       if (window.WSE_newSong) window.WSE_newSong();
       var top = player.closest(".hero") || newMain;
       if (top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: "smooth", block: "start" });
-      if (play) player.play().catch(function () {});
+      // Songs with a full music video play it on YouTube; the rest use the MP3.
+      var v = window.WSE_video, vid = !!(v && v.active());
+      if (v) v.swapped(play && vid);
+      if (play && !vid) player.play().catch(function () {});
     }).catch(function () {
       location.href = url;                        // plain navigation as a fallback
     }).then(function () { busy = false; });
@@ -113,10 +116,13 @@
     if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return;
     ev.preventDefault();
     cancelUpNext();
-    go(+a.dataset.go, !player.paused);
+    var v = window.WSE_video;
+    go(+a.dataset.go, !player.paused || !!(v && v.playing()));
   });
 
   player.addEventListener("ended", function () { if (autoOn()) showUpNext(); });
+  window.WSE_videoEnded = function () { if (autoOn()) showUpNext(); };
+  window.WSE_cancelUpNext = cancelUpNext;
   player.addEventListener("play", cancelUpNext);
 
   window.addEventListener("popstate", function () {
@@ -131,6 +137,7 @@
   if (/[?&]playall=1/.test(location.search)) {
     store.set("wse-auto", "on"); syncAuto();
     history.replaceState({ n: cur() }, "", location.pathname);
-    player.play().catch(function () {});
+    if (window.WSE_video && window.WSE_video.active()) window.WSE_video.attach(true);
+    else player.play().catch(function () {});
   }
 })();

@@ -85,12 +85,15 @@
     bump("visit");
     var player = document.getElementById("player");
     var counted = false;
-    if (player) player.addEventListener("play", function () {
+    // One play per listen, from the MP3 or the YouTube video (video.js calls these).
+    window.WSE_countPlay = function () {
       if (counted) return;
       counted = true;
       bump("play");
-    });
-    if (player) player.addEventListener("ended", function () { counted = false; });
+    };
+    window.WSE_playDone = function () { counted = false; };
+    if (player) player.addEventListener("play", window.WSE_countPlay);
+    if (player) player.addEventListener("ended", window.WSE_playDone);
     // player.js swaps songs in place: count a visit for the new song, and its next play
     window.WSE_newSong = function () { counted = false; bump("visit"); };
     share();
