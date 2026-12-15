@@ -213,7 +213,7 @@ def song_page(s, prev_s, next_s):
       {modebtn}
       <audio id="player" controls preload="metadata" src="{PATH}/songs/{n}/audio.mp3"></audio>
       {songnav}
-      <div class="counts"><span>&#127911; <b data-plays>&ndash;</b> plays</span><span>&#128064; <b data-visits>&ndash;</b> visits</span><span>{mmss(s['duration'])}</span></div>
+      <div class="counts"><span>&#128064; <b data-visits>&ndash;</b> visits</span><span>{mmss(s['duration'])}</span></div>
       {ytrow}
       <button class="share" type="button" data-share>{e(s.get("share", "Share this crime"))}</button>
       {FOLLOW}
@@ -252,7 +252,7 @@ def index_page():
         f"""<a class="card" href="{PATH}/{s['n']}/" data-card="{s['n']}">
   <img src="{PATH}/songs/{s['n']}/cover.jpg" alt="" loading="lazy" width="720" height="720">
   <div class="cardtext"><span class="num">#{s['n']}</span><span class="t">{e(s['title'])}</span>
-  <span class="c">&#127911; <b data-plays-for="{s['n']}">&ndash;</b> &middot; {mmss(s['duration'])}</span></div>
+  <span class="c">{mmss(s['duration'])}</span></div>
 </a>""" for s in songs)
     titles = {str(s["n"]): s["title"] for s in songs}
     # Song of the Day: only songs with a live Hook video. Picked in the browser by Mountain-time date,
@@ -284,7 +284,7 @@ r.querySelector("[data-potd-title]").textContent=h.t;}}catch(e){{}}}})();</scrip
   <section class="intro">
     <h1>WORST SONG<br>EVER</h1>
     <p>Intentionally terrible songs. Genuinely catchy. You've been warned.</p>
-    <div class="counts big"><span>&#128064; <b data-total-visits>&ndash;</b> visits</span><span>&#127911; <b data-total-plays>&ndash;</b> plays</span><span>{len(songs)} songs</span></div>
+    <div class="counts big"><span>&#128064; <b data-total-visits>&ndash;</b> visits</span><span>{len(songs)} songs</span></div>
     <div class="reqrow"><a class="reqbtn playall" href="{PATH}/{min(s['n'] for s in songs)}/?playall=1">&#9654; Play them all, in order</a><a class="reqbtn subbtn" href="{YT_SUB}" target="_blank" rel="noopener">&#128276; Subscribe on YouTube</a></div>
     {FOLLOW}
   </section>
@@ -295,14 +295,6 @@ r.querySelector("[data-potd-title]").textContent=h.t;}}catch(e){{}}}})();</scrip
     <span class="apt"><b>Get the Worst Song Ever app</b><small>Free. No app store. 2 taps. Every terrible song, one tap from your home screen.</small></span>
     <span class="apgo">Get it &rarr;</span>
   </a>
-  <section class="boards" hidden>
-    <h2>The Charts <span>(the worst of the worst)</span></h2>
-    <div class="boardrow">
-      <div class="board" data-board="ever"></div>
-      <div class="board" data-board="week"></div>
-      <div class="board" data-board="daily"></div>
-    </div>
-  </section>
   <section>
     <h2>Every Song</h2>
     <div class="grid">
@@ -511,7 +503,7 @@ def custom_page(c):
       <h1>{e(c['title'])}</h1>
       <div class="gtags">{tags}</div>
       <audio id="player" controls preload="metadata" src="{CUSTOM_PATH}/{c['slug']}/audio.mp3"></audio>
-      <div class="counts"><span>&#127911; <b data-plays>&ndash;</b> plays</span>{dur}</div>
+      <div class="counts">{dur}</div>
       {note}
       <button class="share" type="button" data-share>Share this song</button>
     </div>
@@ -547,14 +539,14 @@ def custom_index():
   <img src="{custom_cover(c)}" alt="" loading="lazy" width="720" height="720">
   <div class="cardtext"><span class="num">{e('For ' + c['for'])}</span><span class="t">{e(c['title'])}</span>
   <span class="c" data-mix><span class="mix none">&nbsp;</span></span>
-  <span class="c">{" &middot; ".join(e(g) for g in custom_genres(c))}{" &middot; " if custom_genres(c) else ""}&#127911; <b data-cplays>&ndash;</b></span></div>
+  <span class="c">{" &middot; ".join(e(g) for g in custom_genres(c))}</span></div>
 </a>""" for c in customs)
     genres = sorted({g for c in customs for g in custom_genres(c)}, key=str.lower)
     chips = '<button type="button" class="chipf on" data-genre-filter="all" aria-pressed="true">All</button>' + "".join(
         f'<button type="button" class="chipf" data-genre-filter="{e(g)}" aria-pressed="false">{e(g)}</button>' for g in genres)
     tools = f"""<div class="ctools">
       <div class="chipsf" role="group" aria-label="Filter by genre">{chips}</div>
-      <label class="sortl">Sort <select data-sort><option value="new">Newest</option><option value="plays">Most played</option><option value="rated">Top rated</option></select></label>
+      <label class="sortl">Sort <select data-sort><option value="new">Newest</option><option value="rated">Top rated</option></select></label>
     </div>""" if customs else ""
     body = (f'{tools}\n    <div class="grid" data-custom-grid>\n{cards}\n    </div>' if customs
             else '<p class="empty">No custom songs here yet.</p>')
