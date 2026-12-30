@@ -104,7 +104,13 @@
   "hook_url": "https://www.youtube.com/shorts/s1RL9lrpp5Q",
   "video_url": ""
  },
- {"n": 15, "title": "J-E-L-L-O", "duration": 221.6, "hook_url": "https://www.youtube.com/shorts/J29WZjQg014", "video_url": ""},
+ {
+  "n": 15,
+  "title": "J-E-L-L-O",
+  "duration": 221.6,
+  "hook_url": "https://www.youtube.com/shorts/J29WZjQg014",
+  "video_url": ""
+ },
  {
   "n": 16,
   "title": "I'm Sorry, Vending Machine",
@@ -656,7 +662,7 @@
   "title": "Rest in Pieces",
   "duration": 271.3,
   "hook_url": "",
-  "video_url": ""
+  "video_url": "https://www.youtube.com/watch?v=nMOmewbh07s"
  },
  {
   "n": 95,
